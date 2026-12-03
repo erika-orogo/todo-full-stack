@@ -1,24 +1,24 @@
 import connection from './connection.ts'
 
-// what a todo looks like when we read it
+// What a todo looks like when we read it.
 export interface Todo {
   id: number
   task: string
   completed: boolean
 }
 
-// the parts of a todo we can change
+// The parts of a todo we can change.
 export interface TodoData {
   task: string
   completed: boolean
 }
 
-// get every todo
-// db = connection means use the normal database
+// Get every todo.
+// Use the normal database unless a test passes another one.
 export async function getTodos(db = connection): Promise<Todo[]> {
   const todos = await db('todos').select()
 
-  // sqlite saves true/false as 1 and 0, so turn them into booleans
+  // Sqlite saves true/false as 1 and 0, so turn them into booleans.
   return todos.map((todo) => ({
     id: todo.id,
     task: todo.task,
@@ -26,14 +26,14 @@ export async function getTodos(db = connection): Promise<Todo[]> {
   }))
 }
 
-// add a new task. completed starts as false in the table
+// Add a new task. Completed starts as false in the table.
 export async function addTodo(task: string, db = connection): Promise<Todo> {
   const [id] = await db('todos').insert({ task })
   return { id, task, completed: false }
 }
 
-// change the task text, completed, or both
-// returns how many rows changed
+// Change the task text, completed, or both.
+// Returns how many rows changed.
 export async function updateTodo(
   id: number,
   data: Partial<TodoData>,
@@ -42,16 +42,16 @@ export async function updateTodo(
   return db('todos').where({ id }).update(data)
 }
 
-// delete one todo by its id
+// Delete one todo by its id.
 export async function deleteTodo(id: number, db = connection): Promise<number> {
   return db('todos').where({ id }).delete()
 }
 
-// flip a todo between done and not done
+// Flip a todo between done and not done.
 export async function toggleTodo(id: number, db = connection): Promise<number> {
   const todo = await db('todos').where({ id }).first()
 
-  // nothing to flip if that id is not in the table
+  // Nothing to flip if that id is not in the table.
   if (!todo) {
     return 0
   }

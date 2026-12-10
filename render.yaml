@@ -3,7 +3,7 @@ services:
     name: erika-orogo-todos
     runtime: node
     plan: free
-    repo: https://github.com/karengo-2026/todo-full-stack
+    repo: https://github.com/erika-orogo/todo-full-stack
     branch: erika-orogo
     buildCommand: npm install --include=dev && npm run build
     startCommand: npm start

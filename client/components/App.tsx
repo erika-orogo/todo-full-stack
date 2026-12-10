@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import AddTodo from './AddTodo.tsx'
-import { useDeleteTodo, useTodos, useToggleTodo } from '../hooks.ts'
+import { useDeleteTodo, useTodos, useToggleTodo, useUpdateTodo } from '../hooks.ts'
 
 type Filter = 'all' | 'active' | 'completed'
 
@@ -22,6 +22,7 @@ function App() {
   const todosQuery = useTodos()
   const toggleTodo = useToggleTodo()
   const deleteTodo = useDeleteTodo()
+  const updateTodo = useUpdateTodo()
   const [filter, setFilter] = useState<Filter>(getFilter)
 
   // Keep the filter in step with the address bar.
@@ -58,6 +59,19 @@ function App() {
       .forEach((todo) => deleteTodo.mutate(todo.id))
   }
 
+  const allCompleted = todos.length > 0 && todos.every((todo) => todo.completed)
+
+  // Mark every todo done, or not done if they already all are.
+  function toggleAll() {
+    const completed = !allCompleted
+
+    todos
+      .filter((todo) => todo.completed !== completed)
+      .forEach((todo) => {
+        updateTodo.mutate({ id: todo.id, data: { completed } })
+      })
+  }
+
   return (
     <>
       <header className="header">
@@ -67,7 +81,13 @@ function App() {
       {/* The list stays hidden until there is at least one todo. */}
       {todos.length > 0 && (
         <section className="main">
-          <input id="toggle-all" className="toggle-all" type="checkbox" />
+          <input
+            id="toggle-all"
+            className="toggle-all"
+            type="checkbox"
+            checked={allCompleted}
+            onChange={toggleAll}
+          />
           <label htmlFor="toggle-all">Mark all as complete</label>
           <ul className="todo-list">
             {visibleTodos.map((todo) => (

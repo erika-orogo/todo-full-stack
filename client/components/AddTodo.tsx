@@ -25,7 +25,7 @@ function AddTodo() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="add-todo-form" onSubmit={handleSubmit}>
       {/* Hidden on screen. WAVE and screen readers still read it. */}
       <label className="visually-hidden" htmlFor="new-todo">
         New todo
@@ -38,6 +38,10 @@ function AddTodo() {
         value={task}
         onChange={(event) => setTask(event.target.value)}
       />
+      {/* Enter and this button both save the task. */}
+      <button className="add-todo" type="submit">
+        Add
+      </button>
     </form>
   )
 }

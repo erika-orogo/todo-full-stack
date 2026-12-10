@@ -37,7 +37,14 @@ export default {
     client: 'sqlite3',
     useNullAsDefault: true,
     connection: {
-      filename: '/app/storage/prod.sqlite3',
+      // Render can set SQLITE_PATH. Otherwise use the course disk path.
+      filename: process.env.SQLITE_PATH || '/app/storage/prod.sqlite3',
+    },
+    migrations: {
+      directory: Path.join(process.cwd(), 'server/db/migrations'),
+    },
+    seeds: {
+      directory: Path.join(process.cwd(), 'server/db/seeds'),
     },
     pool: {
       afterCreate: (conn, cb) => conn.run('PRAGMA foreign_keys = ON', cb),

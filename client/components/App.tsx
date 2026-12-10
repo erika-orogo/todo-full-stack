@@ -51,6 +51,13 @@ function App() {
     return true
   })
 
+  // Delete every todo that is already done.
+  function clearCompleted() {
+    todos
+      .filter((todo) => todo.completed)
+      .forEach((todo) => deleteTodo.mutate(todo.id))
+  }
+
   return (
     <>
       <header className="header">
@@ -123,7 +130,11 @@ function App() {
             </li>
           </ul>
           {todos.some((todo) => todo.completed) && (
-            <button className="clear-completed" type="button">
+            <button
+              className="clear-completed"
+              type="button"
+              onClick={clearCompleted}
+            >
               Clear completed
             </button>
           )}

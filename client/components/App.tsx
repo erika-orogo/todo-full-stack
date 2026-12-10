@@ -174,6 +174,13 @@ function App() {
                     type="checkbox"
                     checked={todo.completed}
                     onChange={() => toggleTodo.mutate(todo.id)}
+                    onKeyDown={(event) => {
+                      // Enter opens the text box. Space still ticks the box.
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        startEditing(todo.id, todo.task)
+                      }
+                    }}
                   />
                   <label
                     htmlFor={`todo-${todo.id}`}

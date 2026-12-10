@@ -41,6 +41,19 @@ body {
   display: none;
 }
 
+/* Hide text on screen. WAVE and screen readers still read it. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .todoapp {
   background: #fff;
   margin: 130px 0 40px 0;
@@ -51,19 +64,19 @@ body {
 .todoapp input::-webkit-input-placeholder {
   font-style: italic;
   font-weight: 300;
-  color: rgba(0, 0, 0, 0.4);
+  color: #595959;
 }
 
 .todoapp input::-moz-placeholder {
   font-style: italic;
   font-weight: 300;
-  color: rgba(0, 0, 0, 0.4);
+  color: #595959;
 }
 
-.todoapp input::input-placeholder {
+.todoapp input::placeholder {
   font-style: italic;
   font-weight: 300;
-  color: rgba(0, 0, 0, 0.4);
+  color: #595959;
 }
 
 .todoapp h1 {
@@ -123,7 +136,6 @@ body {
 .toggle-all + label {
   width: 60px;
   height: 34px;
-  font-size: 0;
   position: absolute;
   top: -52px;
   left: -13px;
@@ -134,12 +146,12 @@ body {
 .toggle-all + label:before {
   content: "❯";
   font-size: 22px;
-  color: #e6e6e6;
+  color: #737373;
   padding: 10px 27px 10px 27px;
 }
 
 .toggle-all:checked + label:before {
-  color: #737373;
+  color: #4d4d4d;
 }
 
 /* The arrow is the visible control. The checkbox itself is hidden. */
@@ -226,8 +238,9 @@ body {
   color: #4d4d4d;
 }
 
+/* Dark enough to pass contrast. Finished tasks stay grey. */
 .todo-list li.completed label {
-  color: #cdcdcd;
+  color: #595959;
   text-decoration: line-through;
 }
 
@@ -241,13 +254,13 @@ body {
   height: 40px;
   margin: auto 0;
   font-size: 30px;
-  color: #cc9a9a;
+  color: #af5b5e;
   margin-bottom: 11px;
   transition: color 0.2s ease-out;
 }
 
 .todo-list li .destroy:hover {
-  color: #af5b5e;
+  color: #7a2e32;
 }
 
 .todo-list li .destroy:after {

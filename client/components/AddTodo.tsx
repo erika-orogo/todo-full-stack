@@ -26,7 +26,12 @@ function AddTodo() {
 
   return (
     <form onSubmit={handleSubmit}>
+      {/* Hidden on screen. WAVE and screen readers still read it. */}
+      <label className="visually-hidden" htmlFor="new-todo">
+        New todo
+      </label>
       <input
+        id="new-todo"
         className="new-todo"
         placeholder="What needs to be done?"
         autoFocus={true}

@@ -153,7 +153,9 @@ function App() {
             checked={allCompleted}
             onChange={toggleAll}
           />
-          <label htmlFor="toggle-all">Mark all as complete</label>
+          <label htmlFor="toggle-all">
+            <span className="visually-hidden">Mark all as complete</span>
+          </label>
           <ul className="todo-list">
             {visibleTodos.map((todo) => (
               <li

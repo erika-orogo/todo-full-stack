@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 
 import AddTodo from './AddTodo.tsx'
 import { useDeleteTodo, useTodos, useToggleTodo, useUpdateTodo } from '../hooks.ts'
@@ -18,12 +18,26 @@ function getFilter(): Filter {
   return 'all'
 }
 
+// The tick circle sits in the left padding. Clicks further right are on the words.
+function clickedTheText(event: MouseEvent<HTMLLabelElement>) {
+  return event.nativeEvent.offsetX > 60
+}
+
+// Put the cursor in the edit box when it opens.
+function focusEdit(element: HTMLInputElement | null) {
+  element?.focus()
+}
+
 function App() {
   const todosQuery = useTodos()
   const toggleTodo = useToggleTodo()
   const deleteTodo = useDeleteTodo()
   const updateTodo = useUpdateTodo()
   const [filter, setFilter] = useState<Filter>(getFilter)
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [draft, setDraft] = useState('')
+  // Escape closes the box, and the blur that follows should not save.
+  const skipSave = useRef(false)
 
   // Keep the filter in step with the address bar.
   useEffect(() => {
@@ -61,6 +75,57 @@ function App() {
 
   const allCompleted = todos.length > 0 && todos.every((todo) => todo.completed)
 
+  // Open the text box for this todo.
+  function startEditing(id: number, task: string) {
+    setEditingId(id)
+    setDraft(task)
+  }
+
+  function stopEditing() {
+    setEditingId(null)
+    setDraft('')
+  }
+
+  // Save the new text. An empty text deletes the todo.
+  function saveEditing(id: number) {
+    const trimmed = draft.trim()
+    const current = todos.find((todo) => todo.id === id)
+
+    if (trimmed === '') {
+      deleteTodo.mutate(id)
+    } else if (current && current.task !== trimmed) {
+      updateTodo.mutate({ id, data: { task: trimmed } })
+    }
+
+    stopEditing()
+  }
+
+  function handleEditKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter') {
+      event.currentTarget.blur()
+    }
+
+    if (event.key === 'Escape') {
+      skipSave.current = true
+      stopEditing()
+      event.currentTarget.blur()
+    }
+  }
+
+  function handleEditBlur(id: number) {
+    if (skipSave.current) {
+      skipSave.current = false
+      return
+    }
+
+    // Blur can happen after editing has already closed.
+    if (editingId !== id) {
+      return
+    }
+
+    saveEditing(id)
+  }
+
   // Mark every todo done, or not done if they already all are.
   function toggleAll() {
     const completed = !allCompleted
@@ -93,7 +158,14 @@ function App() {
             {visibleTodos.map((todo) => (
               <li
                 key={todo.id}
-                className={todo.completed ? 'completed' : undefined}
+                className={
+                  [
+                    todo.completed ? 'completed' : '',
+                    editingId === todo.id ? 'editing' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ') || undefined
+                }
               >
                 <div className="view">
                   <input
@@ -103,7 +175,22 @@ function App() {
                     checked={todo.completed}
                     onChange={() => toggleTodo.mutate(todo.id)}
                   />
-                  <label htmlFor={`todo-${todo.id}`}>{todo.task}</label>
+                  <label
+                    htmlFor={`todo-${todo.id}`}
+                    onClick={(event) => {
+                      // A click on the words should not tick the box.
+                      if (clickedTheText(event)) {
+                        event.preventDefault()
+                      }
+                    }}
+                    onDoubleClick={(event) => {
+                      if (clickedTheText(event)) {
+                        startEditing(todo.id, todo.task)
+                      }
+                    }}
+                  >
+                    {todo.task}
+                  </label>
                   <button
                     className="destroy"
                     type="button"
@@ -111,8 +198,14 @@ function App() {
                     onClick={() => deleteTodo.mutate(todo.id)}
                   ></button>
                 </div>
-                {/* Double-click editing comes later. */}
-                <input className="edit" defaultValue={todo.task} />
+                <input
+                  className="edit"
+                  value={editingId === todo.id ? draft : todo.task}
+                  onChange={(event) => setDraft(event.target.value)}
+                  onBlur={() => handleEditBlur(todo.id)}
+                  onKeyDown={(event) => handleEditKeyDown(event)}
+                  ref={editingId === todo.id ? focusEdit : undefined}
+                />
               </li>
             ))}
           </ul>

@@ -1,63 +1,82 @@
 import AddTodo from './AddTodo.tsx'
+import { useDeleteTodo, useTodos, useToggleTodo } from '../hooks.ts'
 
 function App() {
+  const todosQuery = useTodos()
+  const toggleTodo = useToggleTodo()
+  const deleteTodo = useDeleteTodo()
+
+  const todos = todosQuery.data ?? []
+  const itemsLeft = todos.filter((todo) => !todo.completed).length
+  const itemLabel = itemsLeft === 1 ? 'item' : 'items'
+
   return (
     <>
       <header className="header">
         <h1>todos</h1>
         <AddTodo />
       </header>
-      {/* The list. Hidden later when there are no todos. */}
-      <section className="main">
-        <input id="toggle-all" className="toggle-all" type="checkbox" />
-        <label htmlFor="toggle-all">Mark all as complete</label>
-        <ul className="todo-list">
-          {/* A finished todo gets the class "completed". */}
-          <li className="completed">
-            <div className="view">
-              <input
-                id="todo-1"
-                className="toggle"
-                type="checkbox"
-                defaultChecked={true}
-              />
-              <label htmlFor="todo-1">Taste JavaScript</label>
-              <button className="destroy" type="button"></button>
-            </div>
-            <input className="edit" defaultValue="Taste JavaScript" />
-          </li>
-          <li>
-            <div className="view">
-              <input id="todo-2" className="toggle" type="checkbox" />
-              <label htmlFor="todo-2">Buy a unicorn</label>
-              <button className="destroy" type="button"></button>
-            </div>
-            <input className="edit" defaultValue="Buy a unicorn" />
-          </li>
-        </ul>
-      </section>
-      {/* The count and filters. One sample task is still to do. */}
-      <footer className="footer">
-        <span className="todo-count">
-          <strong>1</strong> item left
-        </span>
-        <ul className="filters">
-          <li>
-            <a className="selected" href="#/">
-              All
-            </a>
-          </li>
-          <li>
-            <a href="#/active">Active</a>
-          </li>
-          <li>
-            <a href="#/completed">Completed</a>
-          </li>
-        </ul>
-        <button className="clear-completed" type="button">
-          Clear completed
-        </button>
-      </footer>
+      {/* The list stays hidden until there is at least one todo. */}
+      {todos.length > 0 && (
+        <section className="main">
+          <input id="toggle-all" className="toggle-all" type="checkbox" />
+          <label htmlFor="toggle-all">Mark all as complete</label>
+          <ul className="todo-list">
+            {todos.map((todo) => (
+              <li
+                key={todo.id}
+                className={todo.completed ? 'completed' : undefined}
+              >
+                <div className="view">
+                  <input
+                    id={`todo-${todo.id}`}
+                    className="toggle"
+                    type="checkbox"
+                    checked={todo.completed}
+                    onChange={() => toggleTodo.mutate(todo.id)}
+                  />
+                  <label htmlFor={`todo-${todo.id}`}>{todo.task}</label>
+                  <button
+                    className="destroy"
+                    type="button"
+                    aria-label="Delete"
+                    onClick={() => deleteTodo.mutate(todo.id)}
+                  ></button>
+                </div>
+                {/* Double-click editing comes later. */}
+                <input className="edit" defaultValue={todo.task} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {todos.length > 0 && (
+        <footer className="footer">
+          <span className="todo-count">
+            <strong>{itemsLeft}</strong> {itemLabel} left
+          </span>
+          {/* Filters do not change the list yet. */}
+          <ul className="filters">
+            <li>
+              <a className="selected" href="#/">
+                All
+              </a>
+            </li>
+            <li>
+              <a href="#/active">Active</a>
+            </li>
+            <li>
+              <a href="#/completed">Completed</a>
+            </li>
+          </ul>
+          {todos.some((todo) => todo.completed) && (
+            <button className="clear-completed" type="button">
+              Clear completed
+            </button>
+          )}
+        </footer>
+      )}
+      {todosQuery.isError && <p>Could not load todos.</p>}
     </>
   )
 }

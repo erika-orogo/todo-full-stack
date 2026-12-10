@@ -1,14 +1,55 @@
+import { useEffect, useState } from 'react'
+
 import AddTodo from './AddTodo.tsx'
 import { useDeleteTodo, useTodos, useToggleTodo } from '../hooks.ts'
+
+type Filter = 'all' | 'active' | 'completed'
+
+// All, Active, or Completed, based on the link in the address bar.
+function getFilter(): Filter {
+  if (window.location.hash === '#/active') {
+    return 'active'
+  }
+
+  if (window.location.hash === '#/completed') {
+    return 'completed'
+  }
+
+  return 'all'
+}
 
 function App() {
   const todosQuery = useTodos()
   const toggleTodo = useToggleTodo()
   const deleteTodo = useDeleteTodo()
+  const [filter, setFilter] = useState<Filter>(getFilter)
+
+  // Keep the filter in step with the address bar.
+  useEffect(() => {
+    function onHashChange() {
+      setFilter(getFilter())
+    }
+
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
 
   const todos = todosQuery.data ?? []
   const itemsLeft = todos.filter((todo) => !todo.completed).length
   const itemLabel = itemsLeft === 1 ? 'item' : 'items'
+
+  // Show every todo, only the ones still to do, or only the finished ones.
+  const visibleTodos = todos.filter((todo) => {
+    if (filter === 'active') {
+      return !todo.completed
+    }
+
+    if (filter === 'completed') {
+      return todo.completed
+    }
+
+    return true
+  })
 
   return (
     <>
@@ -22,7 +63,7 @@ function App() {
           <input id="toggle-all" className="toggle-all" type="checkbox" />
           <label htmlFor="toggle-all">Mark all as complete</label>
           <ul className="todo-list">
-            {todos.map((todo) => (
+            {visibleTodos.map((todo) => (
               <li
                 key={todo.id}
                 className={todo.completed ? 'completed' : undefined}
@@ -55,18 +96,30 @@ function App() {
           <span className="todo-count">
             <strong>{itemsLeft}</strong> {itemLabel} left
           </span>
-          {/* Filters do not change the list yet. */}
           <ul className="filters">
             <li>
-              <a className="selected" href="#/">
+              <a
+                className={filter === 'all' ? 'selected' : undefined}
+                href="#/"
+              >
                 All
               </a>
             </li>
             <li>
-              <a href="#/active">Active</a>
+              <a
+                className={filter === 'active' ? 'selected' : undefined}
+                href="#/active"
+              >
+                Active
+              </a>
             </li>
             <li>
-              <a href="#/completed">Completed</a>
+              <a
+                className={filter === 'completed' ? 'selected' : undefined}
+                href="#/completed"
+              >
+                Completed
+              </a>
             </li>
           </ul>
           {todos.some((todo) => todo.completed) && (

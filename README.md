@@ -1,86 +1,66 @@
-# TODO App
+# Todo Full Stack ✅
 
-For this challenge, we will build a todo app (which is a common way to practice a new technology), using the full stack! From the database to the server, the API client, React and React Query, this app will ask you to use everything you've learned.
+**A full-stack todo app.** You can add, edit, complete and delete tasks, filter them, and clear finished ones. Your todos are saved on the server, so they're still there after a refresh.
 
-## Setup
+I built it on my own at Dev Academy Aotearoa, working through every layer: the database, the API, the API client and the React UI.
 
-### 0. Cloning and installation
+**🔗 Live site:** [erika-orogo-todos.onrender.com](https://erika-orogo-todos.onrender.com/)
 
-- [ ] Clone this repo, navigate to it, install packages, and start the server with `npm run dev`
-  <details style="padding-left: 2em">
-    <summary>Tip</summary>
+## Features
 
-  You may also want to start a new branch
+- Add, edit, tick off and delete todos
+- Double-click a todo to edit it
+- Filter by All, Active or Completed (the filter is kept in the URL)
+- Mark every todo done or not done at once
+- Clear all completed todos
+- Works with a keyboard, with fixes from WAVE accessibility checks
 
-  ```sh
-  cd todo-full-stack
-  npm i
-  git checkout -b <branchname>
-  npm run dev
-  ```
+## How it works
 
-  </details>
+- **Client:** React and TypeScript, with TanStack Query hooks (`useTodos`, `useAddTodo`, `useUpdateTodo`, `useToggleTodo`, `useDeleteTodo`) calling the API through Superagent.
+- **API:** an Express REST API under `/api/v1/todos`, with `GET`, `POST`, `PATCH /:id`, `PATCH /:id/toggle` and `DELETE /:id`.
+- **Database:** Knex with SQLite, using a single `todos` table (`id`, `task`, `completed`).
+- **Deployment:** hosted on Render. When the server starts in production, it runs the migrations and only seeds the database if it's empty, so new todos aren't wiped on a restart.
 
-- [ ] See the designs [here](http://localhost:5173/designs/index.html)
+## What I built
 
-<details>
-  <summary>More about using <code>npm</code> vs <code>npx</code></summary>
+- **Database:** a `todos` table with a migration, seed data and database functions to read and change tasks.
+- **API:** routes to list, add, update, toggle and delete todos, tested with Postman.
+- **Client:** API functions and React Query hooks that load and refresh the list after every change.
+- **UI:** a live todo list with add, tick, edit and delete, plus filters, toggle-all and clear completed.
+- **Accessibility:** a labelled input, a submit button, darker text for contrast, and keyboard support to tick, edit and delete todos.
+- **Deployment:** deployed to Render, with production database setup so todos survive restarts.
 
-- When running knex, run `npm run knex <command>`, e.g. `npm run knex migrate:latest` rather than using `npx`
-</details>
+## What I learned
 
----
+This was my first time building every part of an app on my own. Starting with the database and working up helped me see how a todo gets from SQLite to the screen and back. The tricky part was deploying. On Render my todos disappeared after a refresh, until I changed the server to only add the sample todos when the database is empty.
 
-## Requirements
+## What I'd improve next
 
-Here's a list of steps in case they are useful. You can build in any order you like though ;)
+1. **Add automated tests** for the database functions, the API routes and the main components, using Vitest, Supertest and Testing Library.
+2. **Add due dates and priorities,** so todos can be sorted by what matters most.
 
-## Back end (Server-side)
+## Tech stack
 
-### 1. Building the database
+- **Frontend:** React, TypeScript, TanStack Query, Sass
+- **Backend:** Node.js, Express, Knex.js, SQLite
+- **Tools:** Vite, Postman, ESLint, Prettier, Render, Git and GitHub
 
-- [ ] Design a database to store a list of tasks, e.g. task details, priority, completed yes/no
-- [ ] Build the migrations and seed data
+## Run it locally
 
-### 2. Building the API
+You'll need [Node.js](https://nodejs.org/).
 
-- [ ] Build an API (back end route) to get the information from your database (list, add, update and delete)
-- [ ] Test your API with Postman
+```bash
+git clone https://github.com/erika-orogo/todo-full-stack.git
+cd todo-full-stack
+npm install
+npm run knex migrate:latest
+npm run knex seed:run
+npm run dev
+```
 
-## Front end (Client-side)
+Open [http://localhost:5173](http://localhost:5173).
 
-### 3. Setting the stage
+## Credits
 
-- [ ] Build a React component with static html
-- [ ] Follow the [design](./public/designs/index.html) template for classNames and html element layout
-
-### 4. Building the API client
-
-- [ ] Build API client in the front end
-
-### 5. Querying Data 
-
-- [ ] Write a query with the `useQuery` hook to fetch the task data from the API
-- [ ] Mutate data with the `useMutation` hook to create, update, and delete task data via the API 
-
----
-
-## Stretch
-
-<details>
-  <summary>More about stretch challenges</summary>
-
-- Forms can be tough to build accessibly. First ensure all parts of your form can be reached and used with keyboard-only navigation. Then test your form page with the WAVE browser extension, and fix any accessibility issues it detects
-
-</details>
-
----
-
-## Submitting this Challenge for Marking
-
-This challenge can be used for the following trello assessments:
- 
-- **WD03 - Forms**
-- **WD04 - Fullstack** (**Note** - you will need to deploy this challenge to Render to pass this trello assessment.)
-
-[Provide feedback on this repo](https://docs.google.com/forms/d/e/1FAIpQLSfw4FGdWkLwMLlUaNQ8FtP2CTJdGDUv6Xoxrh19zIrJSkvT4Q/viewform?usp=pp_url&entry.1958421517=todo-full-stack)
+Built from a Dev Academy Aotearoa challenge. The page design is based on the [TodoMVC](https://todomvc.com/) template by Sindre Sorhus.
